@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { DEFAULT_LOCALE, type Locale } from '../i18n/config';
+import { t } from '../i18n/ui';
+import { NOTES } from '../data/notes';
+
+interface Props {
+  locale: Locale;
+}
+const { locale } = Astro.props;
+
+const base = import.meta.env.BASE_URL.replace(/\/+$/, '');
+const prefix = `${base}${locale === DEFAULT_LOCALE ? '' : `/${locale}`}/notes/`;
+const idx = (i: number) => String(i + 1).padStart(2, '0');
+---
+
+<BaseLayout locale={locale} title={t(locale, 'notes_title')} description={t(locale, 'notes_intro')}>
+  <section aria-labelledby="notes-title" class="mx-auto max-w-[1280px] px-6 pt-band-sm md:pt-band pb-section">
+    <header class="pb-xxl border-b border-hairline">
+      <h1 id="notes-title" class="font-display font-light text-foreground leading-tight text-[clamp(28px,6vw,56px)] m-0" aria-label={t(locale, 'notes_title')}><span data-scramble>{t(locale, 'notes_title')}</span></h1>
+      <p class="text-lg leading-[1.6] text-body max-w-[720px] mt-xxl m-0">{t(locale, 'notes_intro')}</p>
+    </header>
+
+    <ol class="m-0 p-0 list-none">
+      {NOTES.map((note, i) => {
+        const c = note.content[locale];
+        return (
+          <li data-reveal class="border-b border-hairline">
+            <a href={`${prefix}${note.slug}/`} class="group grid grid-cols-1 md:grid-cols-[220px_1fr] gap-lg md:gap-xxxl py-xxl no-underline">
+              <p class="font-display text-xs tracking-[1.4px] uppercase text-mute m-0">
+                <span class="text-stone mr-sm" aria-hidden="true">{idx(i)}</span><time datetime={note.date}>{note.date}</time>
+              </p>
+              <div class="max-w-[720px]">
+                <h2 class="font-display font-normal text-[22px] md:text-[28px] leading-tight text-foreground m-0 group-hover:underline underline-offset-4">{c.title}</h2>
+                <p class="text-base leading-[1.6] text-body m-0 mt-lg">{c.summary}</p>
+                <p class="font-display text-xs text-mute m-0 mt-lg">{note.tags.join(' / ')}</p>
+              </div>
+            </a>
+          </li>
+        );
+      })}
+    </ol>
+  </section>
+</BaseLayout>

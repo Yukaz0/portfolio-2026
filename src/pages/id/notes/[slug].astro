@@ -1,0 +1,11 @@
+---
+import NotePage from '../../../components/NotePage.astro';
+import { NOTES } from '../../../data/notes';
+
+export function getStaticPaths() {
+  return NOTES.map((note) => ({ params: { slug: note.slug }, props: { note } }));
+}
+
+const { note } = Astro.props;
+---
+<NotePage note={note} locale="id" />

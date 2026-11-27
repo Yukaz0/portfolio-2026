@@ -1,0 +1,12 @@
+---
+import NotePage from '../../components/NotePage.astro';
+import { NOTES } from '../../data/notes';
+import { DEFAULT_LOCALE } from '../../i18n/config';
+
+export function getStaticPaths() {
+  return NOTES.map((note) => ({ params: { slug: note.slug }, props: { note } }));
+}
+
+const { note } = Astro.props;
+---
+<NotePage note={note} locale={DEFAULT_LOCALE} />

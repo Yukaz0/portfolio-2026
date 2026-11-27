@@ -21,6 +21,8 @@ const homePath = `${base}${locale === DEFAULT_LOCALE ? '' : `/${locale}`}/`;
 const norm = (p: string) => p.replace(/\/+$/, '') || '/';
 const onHome = norm(Astro.url.pathname) === norm(homePath);
 const anchorHref = (hash: string) => (onHome ? hash : `${homePath}${hash}`);
+const notesHref = `${homePath}notes/`;
+const onNotes = norm(Astro.url.pathname).startsWith(norm(notesHref));
 ---
 <header class="sticky top-0 z-40 bg-background border-b border-hairline">
   <div class="mx-auto max-w-[1280px] px-6 h-14 flex items-center justify-between gap-4">
@@ -29,6 +31,7 @@ const anchorHref = (hash: string) => (onHome ? hash : `${homePath}${hash}`);
       {anchors.map((a) => (
         <a href={anchorHref(a.href)} data-nav-link={a.id} class="font-display text-xs tracking-[1px] px-3 min-h-11 inline-flex items-center text-body no-underline hover:text-foreground transition-colors duration-150"><span class="nav-marker" aria-hidden="true">/</span>{t(locale, a.key)}</a>
       ))}
+      <a href={notesHref} aria-current={onNotes ? 'page' : undefined} class="font-display text-xs tracking-[1px] px-3 min-h-11 inline-flex items-center text-body no-underline hover:text-foreground transition-colors duration-150"><span class="nav-marker" aria-hidden="true">/</span>{t(locale, 'nav_notes')}</a>
       <a href={profile.github} rel="noopener" class="font-display text-xs tracking-[1px] px-3 min-h-11 inline-flex items-center text-body no-underline hover:text-foreground transition-colors duration-150">GitHub</a>
       <a href={profile.linkedin} rel="noopener" class="font-display text-xs tracking-[1px] px-3 min-h-11 inline-flex items-center text-body no-underline hover:text-foreground transition-colors duration-150">LinkedIn</a>
     </nav>
@@ -38,10 +41,11 @@ const anchorHref = (hash: string) => (onHome ? hash : `${homePath}${hash}`);
     </div>
   </div>
   {/* mobile nav: baris kedua, anchor internal saja (link eksternal ada di hero + contact).
-      px-3 + 4 anchor = 293px pada text-xs, sehingga muat di 320px tanpa scroll. */}
+      px-2 + 4 anchor + Notes harus muat di 320px tanpa scroll; cek ulang bila label diubah. */}
   <nav aria-label="mobile" class="lg:hidden border-t border-hairline flex overflow-x-auto">
     {anchors.map((a) => (
-      <a href={anchorHref(a.href)} data-nav-link={a.id} class="flex-1 shrink-0 font-display text-xs tracking-[1px] px-3 min-h-11 inline-flex items-center justify-center text-body no-underline hover:text-foreground">{t(locale, a.key)}</a>
+      <a href={anchorHref(a.href)} data-nav-link={a.id} class="flex-1 shrink-0 font-display text-xs tracking-normal px-1.5 min-h-11 inline-flex items-center justify-center text-body no-underline hover:text-foreground">{t(locale, a.key)}</a>
     ))}
+    <a href={notesHref} aria-current={onNotes ? 'page' : undefined} class="flex-1 shrink-0 font-display text-xs tracking-normal px-1.5 min-h-11 inline-flex items-center justify-center text-body no-underline hover:text-foreground">{t(locale, 'nav_notes')}</a>
   </nav>
 </header>
