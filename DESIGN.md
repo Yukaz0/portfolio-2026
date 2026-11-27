@@ -19,7 +19,7 @@ Dial: ENERGY 2 / RHYTHM 2 / MOTION 3
 - Indikator section aktif di navbar memakai prefix `/` (bukan pill, blob, atau glow): satu halaman panjang butuh penanda posisi, dan `/` sudah menjadi motif tipografi terminal di situs ini.
 - Bahasa: EN dan ID aktif. Switcher = teks (`EN ID`), bukan bendera/emoji. Nama produk (OPC UA, Kafka, IEC 104) tidak diterjemahkan. ZH/JA dihapus 2026-09-16 karena tidak ada penutur kompeten yang me-review terjemahannya (R-38: lebih baik tidak ada daripada teks yang tidak bisa dipertanggungjawabkan).
 - Hero CTA berurutan: Download CV (primary), View flagship project (secondary), lalu GitHub dan LinkedIn sebagai text link. Alasan: recruiter butuh jalur tercepat ke CV, lalu ke bukti teknis; link sosial bukan keputusan utama.
-- Avatar: kotak inisial "JI" (placeholder jujur; foto menyusul bila user sediakan, sesuai R-23).
+- Avatar: foto asli user (`src/assets/me.png`, dioptimasi astro:assets ke WebP) di kolom samping About, di atas kartu stack.
 
 ## Struktur halaman (satu route, anchor)
 
@@ -72,7 +72,7 @@ Stagger: 60ms desktop, 40ms mobile. Batas total delay 350ms.
 - Label bahasa project opacity .55 ke 1 saat hover: bahasa adalah metadata sekunder; meredupkannya menjaga judul sebagai focal point, dan hover mengembalikannya.
 - Timeline draw (scaleY dari atas, 400-650ms): garis waktu adalah urutan kronologis, jadi menumbuhkannya ke bawah menyampaikan arah waktu.
 - Aliran PocketKafka (loop 2-3 detik, berhenti saat tab tidak aktif atau off-screen): satu-satunya ambient loop. Memetakan jalur data nyata sistem featured (producer, broker, consumer, plus cabang storage) yang tidak bisa ditunjukkan sesingkat itu oleh teks. Dinyatakan `aria-hidden`, dan urutannya tetap ada sebagai teks statis.
-- Boot status (sekali per sesi, sekitar 1,2 detik, bisa dilewati dengan klik atau Esc): membuka situs seperti dasbor monitoring yang memeriksa sumber datanya. Setiap baris memakai data nyata dari `src/data` (posisi, repo publik, commit organisasi, tanggal snapshot), tanpa angka uptime atau latency karangan. Diputuskan sebelum paint oleh script inline; hilang lewat CSS murni sehingga tidak pernah menutupi situs bila JavaScript gagal.
+- Boot status (sekali per sesi, sekitar 2,8 detik, bisa dilewati dengan klik atau Esc): membuka situs seperti dasbor monitoring yang memeriksa sumber datanya. Setiap baris memakai data nyata dari `src/data` (posisi, repo publik, commit organisasi, tanggal snapshot), tanpa angka uptime atau latency karangan. Diputuskan sebelum paint oleh script inline; hilang lewat CSS murni sehingga tidak pernah menutupi situs bila JavaScript gagal.
 - Decode judul section (sekitar 0,5 detik, sekali saat reveal): judul terbaca seperti nilai yang masuk dari feed. Hanya span label yang diacak; nomor section tetap, dan `aria-label` pada `h2` menjaga pembaca layar dari karakter acak.
 - View transition antar halaman (CSS `@view-transition`, tanpa JavaScript router): perpindahan ke case study terasa sebagai satu aplikasi; browser tanpa dukungan tetap navigasi biasa.
 

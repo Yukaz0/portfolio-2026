@@ -14,9 +14,11 @@
   --timeline-draw: 520ms;
   --ambient-cycle: 2600ms;
 
-  --boot-line-step: 110ms;
-  --boot-out-at: 1000ms;
-  --boot-out: 260ms;
+  /* total sekitar 2,8 detik: 6 baris tiap 260ms, jeda baca, lalu memudar */
+  --boot-line-start: 200ms;
+  --boot-line-step: 260ms;
+  --boot-out-at: 2400ms;
+  --boot-out: 400ms;
 }
 
 @media (max-width: 767px) {
@@ -398,8 +400,8 @@ section[id] {
 .boot .boot-ready {
   opacity: 0;
   transform: translateY(4px);
-  animation: boot-line 200ms var(--ease-enter) forwards;
-  animation-delay: calc(120ms + var(--i, 0) * var(--boot-line-step));
+  animation: boot-line var(--motion-slow) var(--ease-enter) forwards;
+  animation-delay: calc(var(--boot-line-start) + var(--i, 0) * var(--boot-line-step));
 }
 
 @keyframes boot-line {

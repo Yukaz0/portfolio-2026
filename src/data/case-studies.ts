@@ -11,7 +11,10 @@
 //
 // Catatan audit lengkap: .hermes/data/case-study-evidence.md (gitignored).
 
+import type { ImageMetadata } from 'astro';
 import type { Locale } from '../i18n/config';
+import pkOverview from '../assets/projects/pocketkafka-overview.png';
+import pkDataBrowser from '../assets/projects/pocketkafka-databrowser.png';
 
 export interface CaseStudyContent {
   title: string;
@@ -32,6 +35,7 @@ export interface CaseStudy {
   sourceUrl: string;
   demoUrl?: string;
   flow: string[];
+  shots?: { image: ImageMetadata; alt: Record<Locale, string> }[];
   content: Record<Locale, CaseStudyContent>;
 }
 
@@ -41,6 +45,23 @@ export const CASE_STUDIES: CaseStudy[] = [
     repoName: 'pocketkafka',
     stack: ['Go 1.26', 'Kafka wire protocol', 'MQTT 3.1.1', 'Prometheus', 'Docker'],
     sourceUrl: 'https://github.com/Yukaz0/pocketkafka',
+    demoUrl: 'https://pocketkafka-demo.vercel.app',
+    shots: [
+      {
+        image: pkOverview,
+        alt: {
+          en: 'PocketKafka web UI overview: broker health, topic and consumer group counts, and a messages-per-second chart for the last 60 seconds',
+          id: 'Overview web UI PocketKafka: kesehatan broker, jumlah topic dan consumer group, serta grafik pesan per detik 60 detik terakhir',
+        },
+      },
+      {
+        image: pkDataBrowser,
+        alt: {
+          en: 'PocketKafka data browser listing JSON sensor messages with partition, offset, and key columns',
+          id: 'Data browser PocketKafka menampilkan pesan sensor JSON dengan kolom partition, offset, dan key',
+        },
+      },
+    ],
     flow: [
       'Producer',
       'Broker :9092',
