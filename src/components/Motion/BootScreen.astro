@@ -1,0 +1,40 @@
+---
+// Boot status ala dasbor monitoring: memeriksa sumber data situs sebelum dibuka.
+// Setiap nilai berasal dari src/data, tidak ada angka uptime/latency karangan.
+// Hanya tampil di bawah html.boot (dipasang script inline di BaseLayout);
+// gaya dan timing ada di motion.css.
+import { t } from '../../i18n/ui';
+import type { Locale } from '../../i18n/config';
+import repos from '../../data/public-repos.json';
+import experience from '../../data/experience.json';
+import org from '../../data/org-summary.json';
+
+interface Props { locale: Locale }
+const { locale } = Astro.props;
+
+const fmt = (n: number) => n.toLocaleString('en-US');
+const rows = [
+  { key: t(locale, 'boot_profile'), value: t(locale, 'hero_name') },
+  { key: t(locale, 'boot_work'), value: `${experience.positions.length} ${t(locale, 'boot_positions')}` },
+  { key: t(locale, 'boot_repos'), value: fmt(repos.length) },
+  { key: t(locale, 'boot_commits'), value: fmt(org.commits) },
+  { key: t(locale, 'boot_snapshot'), value: org.snapshot },
+];
+---
+<div class="boot-screen" data-boot aria-hidden="true">
+  <div class="boot-panel font-display">
+    <p class="boot-head"><span class="boot-led"></span>{t(locale, 'boot_title')}</p>
+    <span class="boot-bar"><span></span></span>
+    <ul class="boot-lines">
+      {rows.map((r, i) => (
+        <li style={`--i: ${i}`}>
+          <span class="boot-key">{r.key}</span>
+          <span class="boot-val">{r.value}</span>
+          <span class="boot-ok">ok</span>
+        </li>
+      ))}
+    </ul>
+    <p class="boot-ready" style={`--i: ${rows.length}`}>{t(locale, 'boot_ready')}</p>
+    <p class="boot-skip">{t(locale, 'boot_skip')}</p>
+  </div>
+</div>

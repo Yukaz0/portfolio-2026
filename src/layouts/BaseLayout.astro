@@ -3,6 +3,7 @@ import '../styles/global.css';
 import '../styles/motion.css';
 import Navbar from '../components/Navbar.astro';
 import Footer from '../components/Footer.astro';
+import BootScreen from '../components/Motion/BootScreen.astro';
 import { t } from '../i18n/ui';
 import type { Locale } from '../i18n/config';
 import { LOCALES, DEFAULT_LOCALE } from '../i18n/config';
@@ -92,10 +93,20 @@ const person = {
         const theme = stored === 'light' || stored === 'dark' ? stored : 'dark';
         document.documentElement.dataset.theme = theme;
         document.documentElement.classList.add('js');
+        // Boot status sekali per sesi. Diputuskan sebelum paint supaya tidak
+        // berkedip; overlay hilang lewat animasi CSS, jadi tidak pernah menutupi
+        // situs walau motion.ts gagal dimuat.
+        try {
+          if (!sessionStorage.getItem('boot-seen') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            sessionStorage.setItem('boot-seen', '1');
+            document.documentElement.classList.add('boot');
+          }
+        } catch {}
       })();
     </script>
   </head>
   <body class="bg-background text-foreground font-body antialiased">
+    <BootScreen locale={locale} />
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 z-50 bg-canvas text-foreground border border-hairline-strong px-4 py-3.5 font-display text-sm">{t(locale, 'skip')}</a>
     <Navbar locale={locale} />
     <main id="main"><slot /></main>

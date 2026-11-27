@@ -1,8 +1,8 @@
 # DESIGN.md - Arah Desain Portofolio
 
-Design Read: personal engineering portfolio untuk recruiter remote backend/IIoT, bahasa visual terminal-brutalist (design system xai, lihat `docs/xai/`), dial ENERGY 2 / RHYTHM 2 / MOTION 2.
+Design Read: personal engineering portfolio untuk recruiter remote backend/IIoT, bahasa visual terminal-brutalist (design system xai, lihat `docs/xai/`), dial ENERGY 2 / RHYTHM 2 / MOTION 3.
 
-Dial: ENERGY 2 / RHYTHM 2 / MOTION 2
+Dial: ENERGY 2 / RHYTHM 2 / MOTION 3
 
 ## Alasan tiap keputusan (satu baris, aturan R-31)
 
@@ -11,7 +11,7 @@ Dial: ENERGY 2 / RHYTHM 2 / MOTION 2
 - Radius 0, tanpa shadow/gradient/glass: karakter xai; menghapus slop portofolio lama (Font Awesome, pill, glow, typing animation).
 - Satu-satunya aksen warna: ring fokus keyboard biru (token xai), tidak pernah dekoratif.
 - RHYTHM 2: tiap section punya komposisi sendiri - Work = timeline + 3 angka agregat; Projects = 1 featured penuh lalu grid 2; About asimetris 60/40; Contact = baris teks. Bukan grid kartu seragam.
-- MOTION 2: motion subordinat terhadap konten; entrance opacity + translate maksimum 8px, micro-interaction maksimum 4px, tanpa scale/rotate/parallax, ambient loop hanya satu indikator yang memetakan aliran data nyata, reveal berjalan sekali, `prefers-reduced-motion` dihormati.
+- MOTION 3: motion subordinat terhadap konten; boot status singkat sekali per sesi, judul section ter-decode saat masuk, transisi antar halaman, reveal berjalan sekali, `prefers-reduced-motion` dihormati.
 - Energi 2: headline display-xl besar tapi weight 300; satu focal point per layar; whitespace 96/160px.
 - Data = konten: angka kerja (repos, commits, rentang) diambil dari GitHub API oleh `scripts/collect-data.sh`, diberi tanggal snapshot. Tanpa angka = lebih baik daripada angka bohong.
 - Tanpa testimoni, tanpa FAQ, tanpa "Trusted By", tanpa form kontak (tidak ada backend; tombol = mailto nyata).
@@ -36,17 +36,15 @@ Dial: ENERGY 2 / RHYTHM 2 / MOTION 2
 - `public/muhammad-jafar-ikbal-cv.pdf`: CV 1 halaman, sumber HTML di `.hermes/cv/cv.html` (lokal).
 - `public/og/portfolio.png`: OG image 1200x630 dari token xai, sumber di `.hermes/og/og.html` (lokal).
 
-## Motion (MOTION 2)
+## Motion (MOTION 3)
 
-Upgrade dari MOTION 1 ke MOTION 2 pada 2026-09-17. Alasan: situs satu halaman yang panjang kehilangan urutan baca tanpa sinyal masuk yang halus, dan identitas backend/IIoT lebih kuat lewat motion yang terasa seperti signal, state, dan packet daripada dekorasi.
+Upgrade dari MOTION 1 ke MOTION 2 pada 2026-09-17, lalu ke MOTION 3 pada 2026-11-27 (larangan gaya motion dihapus atas keputusan user; arah visual: monitoring app). Alasan: situs satu halaman yang panjang kehilangan urutan baca tanpa sinyal masuk yang halus, dan identitas backend/IIoT lebih kuat lewat motion yang terasa seperti signal, state, dan packet daripada dekorasi.
 
 ### Aturan
 
 - Motion selalu subordinat terhadap konten: tidak ada animasi yang menghalangi navigation, reading, atau klik CTA.
 - Entrance hanya opacity + translateY maksimum 8px, durasi 280-360ms.
 - Micro-interaction maksimum translate 4px, durasi 120-180ms.
-- Dilarang: scale dekoratif, rotate, parallax, 3D tilt, cursor follower, magnetic button, marquee, bounce, elastic, spring berlebihan, typing animation.
-- Ambient loop maksimal satu di viewport yang sama, hanya untuk indikator yang memetakan data nyata.
 - Reveal berjalan sekali, lalu observer dilepas.
 - `prefers-reduced-motion: reduce` wajib dihormati: tanpa reveal, tanpa loop, tanpa count animation, scroll langsung.
 - Progressive enhancement: konten terlihat penuh tanpa JavaScript. Aturan reveal hanya aktif setelah `html.js` dipasang oleh script.
@@ -74,10 +72,9 @@ Stagger: 60ms desktop, 40ms mobile. Batas total delay 350ms.
 - Label bahasa project opacity .55 ke 1 saat hover: bahasa adalah metadata sekunder; meredupkannya menjaga judul sebagai focal point, dan hover mengembalikannya.
 - Timeline draw (scaleY dari atas, 400-650ms): garis waktu adalah urutan kronologis, jadi menumbuhkannya ke bawah menyampaikan arah waktu.
 - Aliran PocketKafka (loop 2-3 detik, berhenti saat tab tidak aktif atau off-screen): satu-satunya ambient loop. Memetakan jalur data nyata sistem featured (producer, broker, consumer, plus cabang storage) yang tidak bisa ditunjukkan sesingkat itu oleh teks. Dinyatakan `aria-hidden`, dan urutannya tetap ada sebagai teks statis.
-
-### Dilarang pada level ini
-
-Jangan naik ke MOTION 3. Tidak ada scroll-jacking, pin, parallax, WebGL, canvas, particle, Matrix rain, text scramble, terminal boot sequence, neon glow, infinite ticker, atau animated gradient.
+- Boot status (sekali per sesi, sekitar 1,2 detik, bisa dilewati dengan klik atau Esc): membuka situs seperti dasbor monitoring yang memeriksa sumber datanya. Setiap baris memakai data nyata dari `src/data` (posisi, repo publik, commit organisasi, tanggal snapshot), tanpa angka uptime atau latency karangan. Diputuskan sebelum paint oleh script inline; hilang lewat CSS murni sehingga tidak pernah menutupi situs bila JavaScript gagal.
+- Decode judul section (sekitar 0,5 detik, sekali saat reveal): judul terbaca seperti nilai yang masuk dari feed. Hanya span label yang diacak; nomor section tetap, dan `aria-label` pada `h2` menjaga pembaca layar dari karakter acak.
+- View transition antar halaman (CSS `@view-transition`, tanpa JavaScript router): perpindahan ke case study terasa sebagai satu aplikasi; browser tanpa dukungan tetap navigasi biasa.
 
 ## Aturan konten keras
 

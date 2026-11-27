@@ -1,4 +1,4 @@
-/* Motion system (MOTION 2). Token dan aturan ada di satu tempat supaya tidak
+/* Motion system (MOTION 3). Token dan aturan ada di satu tempat supaya tidak
    ada timing random per komponen. Alasan lengkap: DESIGN.md bagian Motion. */
 
 :root {
@@ -13,6 +13,10 @@
   --reveal-shift: 8px;
   --timeline-draw: 520ms;
   --ambient-cycle: 2600ms;
+
+  --boot-line-step: 110ms;
+  --boot-out-at: 1000ms;
+  --boot-out: 260ms;
 }
 
 @media (max-width: 767px) {
@@ -285,9 +289,170 @@ section[id] {
   }
 }
 
+/* Boot status. Tersembunyi kecuali html.boot; keluar lewat animasi CSS murni
+   (berakhir visibility hidden), jadi overlay tidak pernah tertinggal menutupi
+   situs walau motion.ts gagal. motion.ts hanya menambah skip klik/Esc. */
+.boot-screen {
+  display: none;
+}
+
+.boot .boot-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: var(--color-background);
+  cursor: pointer;
+  animation: boot-out var(--boot-out) var(--ease-standard) var(--boot-out-at) forwards;
+}
+
+@keyframes boot-out {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.boot-panel {
+  width: min(100%, 440px);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--color-body);
+}
+
+.boot-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  color: var(--color-foreground);
+}
+
+.boot-led {
+  width: 6px;
+  height: 6px;
+  background: var(--color-signal);
+}
+
+/* Progress bar: scaleX dari kiri, bukan width. */
+.boot-bar {
+  display: block;
+  height: 1px;
+  margin-bottom: 16px;
+  background: var(--color-hairline);
+}
+
+.boot-bar > span {
+  display: block;
+  height: 100%;
+  background: var(--color-signal);
+  transform: scaleX(0);
+  transform-origin: left;
+  animation: boot-bar calc(var(--boot-out-at) - 160ms) var(--ease-standard) forwards;
+}
+
+@keyframes boot-bar {
+  to { transform: scaleX(1); }
+}
+
+.boot-lines {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.boot-lines li {
+  display: grid;
+  grid-template-columns: 8.5rem minmax(0, 1fr) auto;
+  gap: 12px;
+  padding: 2px 0;
+}
+
+.boot-key {
+  color: var(--color-mute);
+}
+
+.boot-val {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--color-foreground);
+}
+
+.boot-ok {
+  color: var(--color-signal);
+}
+
+.boot-ready {
+  margin: 12px 0 0;
+  color: var(--color-foreground);
+}
+
+.boot-skip {
+  margin: 24px 0 0;
+  color: var(--color-mute);
+}
+
+.boot .boot-lines li,
+.boot .boot-ready {
+  opacity: 0;
+  transform: translateY(4px);
+  animation: boot-line 200ms var(--ease-enter) forwards;
+  animation-delay: calc(120ms + var(--i, 0) * var(--boot-line-step));
+}
+
+@keyframes boot-line {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Hero baru masuk saat overlay mulai memudar, bukan diam-diam di baliknya. */
+.boot [data-hero-step] {
+  animation-delay: calc(var(--hero-delay, 0ms) + var(--boot-out-at) - 100ms);
+}
+
+/* Decode judul section: lebar tetap karena font display monospace. */
+[data-scramble] {
+  white-space: pre;
+}
+
+/* Transisi antar halaman (case study <-> beranda) tanpa router JavaScript.
+   Browser tanpa dukungan tetap navigasi biasa. */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+
+  ::view-transition-old(root) {
+    animation: vt-out var(--motion-base) var(--ease-standard) both;
+  }
+
+  ::view-transition-new(root) {
+    animation: vt-in var(--motion-enter) var(--ease-enter) both;
+  }
+}
+
+@keyframes vt-out {
+  to { opacity: 0; }
+}
+
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(var(--reveal-shift));
+  }
+}
+
 /* Tanpa entrance, tanpa reveal bergerak, tanpa loop. Transisi dasar sudah
    dinetralkan di global.css. */
 @media (prefers-reduced-motion: reduce) {
+  .boot .boot-screen {
+    display: none;
+  }
+
   [data-hero-step] {
     animation: none;
     opacity: 1;

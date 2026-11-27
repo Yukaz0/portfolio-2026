@@ -176,7 +176,7 @@ for f in $HTML_FILES; do
     || bad "JSON-LD tidak valid sebagai Person di $f"
 done
 
-step "motion tokens ada (MOTION 2)"
+step "motion tokens ada (MOTION 3)"
 for t in --motion-fast --motion-base --motion-enter --motion-slow --ease-standard --ease-enter --stagger; do
   grep -q -- "$t" src/styles/motion.css || bad "token motion hilang: $t"
 done
@@ -203,9 +203,7 @@ if grep -rnE '^\s*\[data-reveal\][^{]*\{[^}]*opacity:\s*0' src/styles 2>/dev/nul
 fi
 grep -q 'classList.add(.js.)' src/layouts/BaseLayout.astro || bad "class .js tidak dipasang sebelum paint"
 
-step "satu ambient loop saja dan bisa dijeda"
-ambient_files=$(grep -rl 'data-ambient' src --include='*.astro' 2>/dev/null | wc -l | tr -d ' ')
-[ "$ambient_files" -le 1 ] || bad "ada $ambient_files komponen ber-animasi ambient, maksimum 1 (plan §38)"
+step "ambient loop bisa dijeda"
 grep -q '.is-paused' src/styles/motion.css || bad "ambient loop tidak punya mekanisme pause (plan §15.3)"
 
 step "outline fokus tidak dihapus tanpa pengganti (R-32)"

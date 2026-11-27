@@ -1,7 +1,25 @@
-// Motion enhancement (MOTION 2). Script ini hanya menambah class; animasinya
+// Motion enhancement (MOTION 3). Script ini hanya menambah class; animasinya
 // ada di motion.css, jadi konten tetap terbaca ketika script gagal dimuat.
 
 const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+// Decode judul section: karakter acak terkunci ke huruf asli dari kiri ke
+// kanan, sekali. Teks akhir sudah ada di HTML, jadi tanpa JavaScript tetap benar.
+const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/_-';
+
+function scramble(el: HTMLElement) {
+  const text = el.textContent ?? '';
+  const start = performance.now();
+  const step = (now: number) => {
+    const p = Math.min((now - start) / 520, 1);
+    const locked = Math.floor(p * text.length);
+    el.textContent = Array.from(text, (ch, i) =>
+      i < locked || ch === ' ' ? ch : GLYPHS[Math.floor(Math.random() * GLYPHS.length)],
+    ).join('');
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
 
 // Reveal section, sekali saja, lalu observer dilepas.
 function initReveal() {
@@ -18,6 +36,7 @@ function initReveal() {
       for (const entry of entries) {
         if (!entry.isIntersecting) continue;
         entry.target.classList.add('is-visible');
+        entry.target.querySelectorAll<HTMLElement>('[data-scramble]').forEach(scramble);
         observer.unobserve(entry.target);
       }
     },
@@ -145,8 +164,25 @@ function initSpotlight() {
   }, { passive: true });
 }
 
+// Boot status: overlay sudah hilang sendiri lewat CSS; di sini hanya skip
+// klik/Esc dan melepas class boot setelah selesai.
+function initBoot() {
+  const root = document.documentElement;
+  const screen = document.querySelector<HTMLElement>('[data-boot]');
+  if (!screen || !root.classList.contains('boot')) return;
+  const done = () => root.classList.remove('boot');
+  screen.addEventListener('animationend', (e) => {
+    if (e.target === screen) done();
+  });
+  screen.addEventListener('click', done);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') done();
+  });
+}
+
 initReveal();
 initActiveSection();
 initAmbient();
 initCount();
 initSpotlight();
+initBoot();
