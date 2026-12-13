@@ -45,7 +45,7 @@ export const CASE_STUDIES: CaseStudy[] = [
     repoName: 'pocketkafka',
     stack: ['Go 1.26', 'Kafka wire protocol', 'MQTT 3.1.1', 'Prometheus', 'Docker'],
     sourceUrl: 'https://github.com/Yukaz0/pocketkafka',
-    demoUrl: 'https://pocketkafka-demo.vercel.app',
+    demoUrl: 'https://pocketkafka.neuralgin.my.id',
     shots: [
       {
         image: pkOverview,
